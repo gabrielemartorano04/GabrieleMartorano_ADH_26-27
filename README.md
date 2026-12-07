@@ -6,6 +6,7 @@ It bridges physical wave-optics diffraction (Angular Spectrum propagation, phase
 
 * **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 * **Course:** Analog and Digital Holography
+* **Professor:** Paolo Pozzi
 * **Author:** [Gabriele Martorano](https://github.com/gabrielemartorano04)
 
 ---
