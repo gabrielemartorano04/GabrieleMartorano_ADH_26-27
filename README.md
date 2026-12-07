@@ -1,64 +1,108 @@
-# Real-Time Neural Computer-Generated Holography (CGH)
+# 🌈 Real-Time Neural Holography (CGH) (A.Y. 2026-2027)
 
-**Politecnico di Milano — Analog & Digital Holography (A.Y. 2026/27)**  
-*Author: Gabriele Martorano* · [Presentation Slides (`Final presentation.pptx`)](./slides/Final%20presentation.pptx)
+This repository contains the final seminar presentation and a reproducible PyTorch companion project for the **Analog and Digital Holography** course, exploring how Deep Learning and Hardware-Aware Quantization overcome the computational bottleneck of real-time **Computer-Generated Holography (CGH)**.
 
-A clean, reproducible PyTorch mini-project accompanying the final seminar *"Real-Time CGH: Deep Learning and Hardware Acceleration"*. It implements physical wave-optics diffraction, classical CGH algorithms, a compact Tensor-Holography-inspired residual CNN (`MiniTensorHolo`) with **per-channel INT8 weight quantization**, and an **offline interactive simulator** built for live classroom demonstration.
+It bridges physical wave-optics diffraction (Angular Spectrum propagation, phase-only LC-SLM constraints, and 4f spatial filtering) with a lightweight single-pass Residual CNN (`MiniTensorHolo`) quantized to **INT8** and paired with an **offline interactive web simulator** for live optical refocusing.
+
+* **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
+* **Course:** Analog and Digital Holography
+* **Author:** [Gabriele Martorano](https://github.com/gabrielemartorano04)
+* **Presentation Slides:** 📄 [`Final presentation.pptx`](./Final%20presentation.pptx) *(top-level root)*
 
 ---
 
-## Project Architecture
+## 🎯 Project Overview
+
+Classical CGH algorithms struggle to scale toward gigapixel Augmented Reality (AR) displays at 60 fps because iterative phase retrieval requires sequential FFT loops. This project pairs the theoretical analysis in [`Final presentation.pptx`](./Final%20presentation.pptx) with clean, runnable code inside `neural_cgh/` divided into three core areas:
+
+1. **Physical Wave-Optics Simulator:** Band-limited Angular Spectrum propagation ($\lambda = 532\text{ nm}$, pixel pitch $p = 6.4\ \mu\text{m}$, depth range $z \in [2.0, 4.0]\text{ mm}$) and a 4f circular Fourier filter simulating real phase-only LC-SLM reconstruction.
+2. **Classical vs. Neural CGH:** Direct comparison between multi-plane iterative **Gerchberg-Saxton (GS)**, analytical **Layer-Based ASM + AA-DPM**, and single-pass **Mini-TensorHolo** inference trained end-to-end with a differentiable focal-stack loss.
+3. **Hardware-Aware Quantization & Live Demo:** Per-channel symmetric **INT8** weight quantization compressing weights to **53.5 KB** (fitting inside a 1 MB on-chip HPU SRAM scratchpad), plus a zero-dependency local web interface to inspect phase maps and refocus in real time.
+
+---
+
+## 🛠️ Tech Stack & Optical Setup
+
+| Category | Technology / Parameter |
+| :--- | :--- |
+| **Optical Wavelength ($\lambda$)** | $532\text{ nm}$ (coherent green illumination) |
+| **SLM Pixel Pitch ($p$)** | $6.4\ \mu\text{m}$ Phase-Only LC-SLM (3D depth range: $2.0\text{–}4.0\text{ mm}$) |
+| **Propagation Model** | Band-Limited Angular Spectrum Method (ASM) + 4f Spatial Filter |
+| **Deep Learning Stack** | Python 3.10+, PyTorch, NumPy, Matplotlib, Pillow |
+| **Neural Architecture** | `MiniTensorHolo` (5 residual $3\times3$ blocks, 24 channels, zero pooling) |
+| **Hardware Compression** | Per-channel symmetric `INT8` weights (`206.9 KB` → `53.5 KB`) |
+| **Interactive Simulator** | Built-in Python `ThreadingHTTPServer` + pure HTML/CSS/JS (100% offline) |
+
+---
+
+## 📂 Repository Structure
+
+The presentation deck sits cleanly at the repository root, while the complete PyTorch codebase, pretrained weights, benchmarks, and web app live inside `neural_cgh/`.
 
 ```text
 GabrieleMartorano_ADH_26-27/
-├── app.py                   # Offline HTTP classroom demo server + --self-test
-├── benchmark.py             # Reproducible CPU runtime, PSNR & SRAM footprint benchmarks
-├── requirements.txt         # PyTorch, NumPy, Matplotlib, Pillow
-├── slides/
-│   └── Final presentation.pptx
-├── checkpoints/
-│   └── mini_tensorholo.pt   # Pretrained 206.9 KB FP32 checkpoint (~53.5 KB in INT8)
-├── results/
-│   ├── comparison_grid.png
-│   ├── depth_refocusing.png
-│   └── benchmark_latency_size.png
-├── web/
-│   └── index.html           # Zero-CDN local web UI with live focal-plane slider
-└── src/
-    ├── optics.py            # Band-limited Angular Spectrum Method (ASM) & 4f pupil model
-    ├── scenes.py            # Procedural 3D RGB-D scenes & multi-plane ground truth
-    ├── classical.py         # Multi-plane Gerchberg-Saxton (GS), Layer ASM & AA-DPM
-    ├── model.py             # MiniTensorHolo CNN (O(M)) + INT8 symmetric quantization
-    └── train.py             # Self-supervised wave-optics & focal-stack training loop
+├── Final presentation.pptx          ← Final seminar slides (PoliMi)
+├── README.md
+└── neural_cgh/
+    ├── app.py                       ← Local web server + browser launcher (+ --self-test)
+    ├── benchmark.py                 ← Reproducible CPU runtime, PSNR & SRAM benchmarks
+    ├── requirements.txt             ← Project Python dependencies
+    ├── checkpoints/
+    │   └── mini_tensorholo.pt       ← Pretrained checkpoint (206.9 KB FP32 / 53.5 KB INT8)
+    ├── results/
+    │   ├── comparison_grid.png      ← GS vs. Layer AA-DPM vs. Mini-TensorHolo visual grid
+    │   ├── depth_refocusing.png     ← 3D optical refocusing from one phase hologram
+    │   └── benchmark_latency_size.png
+    ├── web/
+    │   └── index.html               ← Offline frontend with live focal-plane slider
+    └── src/
+        ├── optics.py                ← Band-limited ASM propagation & 4f optical recon
+        ├── scenes.py                ← Procedural 3D RGB-D scenes & multi-plane GT
+        ├── classical.py             ← Gerchberg-Saxton, Layer ASM & AA-DPM encoding
+        ├── model.py                 ← MiniTensorHolo CNN & INT8 quantization helpers
+        └── train.py                 ← Self-supervised wave + focal-stack training script
 ```
 
 ---
 
-## Core Concepts Implemented
+## 🧠 How It Works (Algorithms & Pipeline)
 
-1. **Wave-Optics Engine (`src/optics.py`):** Band-limited Angular Spectrum propagation ($\lambda = 532\text{ nm}$, pixel pitch $p = 6.4\ \mu\text{m}$, depth range $z \in [2.0, 4.0]\text{ mm}$) with a smooth 4f circular Fourier spatial filter simulating optical double-phase reconstruction.
-2. **Classical Bottleneck (`src/classical.py`):**
-   - **Multi-plane Gerchberg-Saxton (GS):** Sequential $O(I \cdot L \cdot M \log M)$ iterative loop producing high-frequency speckle noise when initialized with random phase.
-   - **Layer-Based ASM + AA-DPM:** Non-iterative multi-plane propagation followed by checkerboard **Anti-Aliased Double-Phase Encoding** (analogous to spatial pixel binning / superpixels).
-3. **Single-Pass Neural Synthesis + INT8 SRAM Fit (`src/model.py`, `src/train.py`):**
-   - **MiniTensorHolo:** 5 residual $3\times3$ conv blocks (`24` channels, zero pooling, **206.9 KB** in FP32) trained end-to-end with a complex midpoint loss + differentiable focal-stack intensity loss.
-   - **Hardware-Aware Quantization:** Per-output-channel symmetric `INT8` weights shrink the model to **53.5 KB** (**3.86× smaller**) with **< 0.1 dB** PSNR change—fitting effortlessly inside a 1 MB on-chip HPU SRAM scratchpad.
+The local simulator reproduces the complete pipeline from a 3D depth-layered scene to a simulated optical camera view:
+
+* 🔄 **Gerchberg-Saxton (Iterative):** Sequential $O(I \cdot L \cdot M \log M)$ FFT/IFFT loop between SLM and object planes. Starting from random phase produces heavy high-frequency speckle (`~15 dB` PSNR).
+* ⚡ **Layer-Based ASM + AA-DPM:** Non-iterative multi-plane propagation encoded via checkerboard **Anti-Aliased Double-Phase Method** (analogous to spatial superpixels / pixel binning), trading edge ringing (`~22–23 dB`) for speed.
+* 🧠 **Mini-TensorHolo CNN (`FP32` / `INT8`):** Predicts a smooth complex midpoint field ($z = 3.0\text{ mm}$) in a single $O(M)$ convolutional pass, runs one ASM back-propagation to the SLM, and encodes via AA-DPM—achieving `30.8–33.9 dB` with zero speckle.
+* 🔬 **4f Spatial Filter:** Removes the high-frequency double-phase checkerboard carrier in Fourier space. Toggling it off in the web UI immediately exposes the raw carrier grating.
+
+```text
+3D RGB-D Scene (A, z)
+  │
+  ├─► Mini-TensorHolo Res-CNN (5 blocks, 24ch, INT8 = 53.5 KB)
+  │        │
+  │        ▼
+  │   Smooth Complex Field U_mid (z = 3.0 mm)
+  │        │
+  │        ▼  1× Inv. ASM (-3.0 mm) + AA-DPM Checkerboard
+  │
+  └─► Phase-Only SLM Pattern φ_H ∈ [0, 2π)
+           │
+           ▼  Live Refocus Slider (ASM @ z_focus + 4f Pupil, ~1–2 ms)
+      Simulated Camera View (Near 2.0 mm / Mid 3.0 mm / Far 4.0 mm)
+```
 
 ---
 
-## Measured Results (Apple M2 CPU)
+## 🏆 Key Results & Benchmarks
 
-### Visual Comparison & Optical Depth Refocusing (`256 × 256` Phase-Only SLM)
+### Visual Quality & True 3D Wavefront Refocusing (`256 × 256` Phase-Only SLM)
 
-![Classical vs Mini-TensorHolo Comparison](./results/comparison_grid.png)
+![Classical vs Mini-TensorHolo Comparison](./neural_cgh/results/comparison_grid.png)
 
-![True 3D Wavefront Depth Refocusing](./results/depth_refocusing.png)
+![True 3D Wavefront Depth Refocusing](./neural_cgh/results/depth_refocusing.png)
 
-### Latency Scaling & Weight Footprint
+### Latency Scaling & Weight Footprint (Apple M2 8-Core CPU)
 
-![Latency Scaling & SRAM Footprint](./results/benchmark_latency_size.png)
-
-**Synthesis Runtime (Apple M2 8-core CPU, median ms/frame):**
+![Latency Scaling & SRAM Footprint](./neural_cgh/results/benchmark_latency_size.png)
 
 | Resolution | Pixels | GS 50 iters (ms) | GS 20 iters (ms) | Layer AA-DPM (ms) | Mini-TensorHolo FP32 (ms) | Speedup vs GS-50 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -69,47 +113,128 @@ GabrieleMartorano_ADH_26-27/
 
 **Focal-Stack Quality & INT8 Quantization (`256 × 256`, 3-plane optical PSNR):**
 
-| Scene | GS 50 iters | Layer AA-DPM | Mini-TensorHolo FP32 (206.9 KB) | Mini-TensorHolo INT8 (53.5 KB) | INT8 Delta |
+| Scene | GS 50 iters | Layer AA-DPM | Mini-TensorHolo FP32 (`206.9 KB`) | Mini-TensorHolo INT8 (`53.5 KB`) | INT8 Delta |
 |---|---:|---:|---:|---:|---:|
 | `adh` (3D Letters) | 15.02 dB | 23.25 dB | **30.84 dB** | **30.86 dB** | +0.02 dB |
 | `spheres` (Dual Spheres) | 15.46 dB | 21.98 dB | **33.94 dB** | **33.84 dB** | -0.10 dB |
 | `targets` (Opt. Targets) | 15.46 dB | 22.42 dB | **31.48 dB** | **31.48 dB** | -0.00 dB |
 
-> Notice why hardware acceleration matters: even on a 1 MP ($1024\times1024$) frame on desktop CPU, a naive loop already exceeds **4.8 seconds/frame**. Moving the `53.5 KB` INT8 network onto a dedicated GPU/NPU or sub-1 W HPU ASIC with on-chip SRAM brings latency below the 16.6 ms (60 Hz) real-time budget.
+> **Hardware Insight:** At `1024×1024`, even on a modern laptop CPU, 50 iterations of GS take **4.89 s/frame**. Moving the quantized **53.5 KB** `INT8` network onto on-chip HPU SRAM eliminates off-chip DRAM bottlenecks and brings synthesis within the real-time 60 fps (`16.6 ms`) budget.
 
 ---
 
-## Quickstart
+## 🚀 Getting Started (Setup)
+
+Follow these steps once to set up the Python environment on your machine.
+
+### 1. Check Python version
+
+Python **3.10 – 3.12** is recommended (`torch` wheels install cleanly on Apple Silicon, Linux, and Windows).
 
 ```bash
+python3 --version
+```
+
+### 2. Clone the repository and open the code folder
+
+```bash
+git clone https://github.com/gabrielemartorano04/GabrieleMartorano_ADH_26-27.git
+cd GabrieleMartorano_ADH_26-27
+```
+
+### 3. Create a virtual environment (Recommended)
+
+```bash
+# macOS / Linux
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
 
-# 1. Launch offline interactive classroom demo (http://127.0.0.1:8000)
-python app.py
+# Windows (PowerShell)
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-# 2. Run benchmarks and regenerate plots in results/
-python benchmark.py
+### 4. Install dependencies
 
-# 3. (Optional) Re-train MiniTensorHolo from scratch (~2.5 min on CPU)
-python src/train.py --steps 350 --batch-size 8 --size 128
+```bash
+pip install -r neural_cgh/requirements.txt
 ```
 
 ---
 
-## Classroom Live Demo Guide (30-Second Walkthrough)
+## 💻 Usage (Opening the Interactive Web App)
 
-During the presentation, switch to the browser tab at `http://127.0.0.1:8000` (works completely offline):
+### Launch the Local Website
 
-1. Select **3D "ADH" Letters** + **Gerchberg-Saxton (40 iters)** → show the noisy random phase pattern and speckle reconstruction.
-2. Switch to **Mini-TensorHolo CNN (FP32)** → show the instant jump in PSNR (`~31 dB`) and zero-speckle clarity.
-3. Switch to **Mini-TensorHolo CNN (INT8 Quant.)** → show weights shrinking from `206.9 KB` to **`53.5 KB`** with virtually identical PSNR.
-4. Drag the **Live Optical Refocus Plane** slider (`2.0 mm` → `3.0 mm` → `4.0 mm`) → without re-running CGH, `A`, `D`, and `H` come into focus one depth plane at a time (`~1–2 ms` per ASM propagation step).
+From inside the repository root (with `.venv` activated):
+
+```bash
+python neural_cgh/app.py
+```
+
+Or using the virtual environment interpreter directly (even without activating `.venv` first):
+
+```bash
+.venv/bin/python neural_cgh/app.py
+```
+
+**What happens when you run it:**
+1. The script loads the pretrained `MiniTensorHolo` checkpoint (`FP32` + `INT8`) into memory *(~1.3 s normally; the very first launch after installing PyTorch on macOS may take 5–15 seconds while Gatekeeper verifies native libraries)*.
+2. Your terminal displays:
+   ```text
+   ============================================================
+     PoliMi Neural CGH Simulator is running!
+     URL:  http://127.0.0.1:8000
+     Stop: Press Ctrl+C in this terminal
+   ============================================================
+   ```
+3. Your default browser **opens automatically** at `http://127.0.0.1:8000` (if it does not, open that URL manually).
+4. **The terminal stays running** because it acts as your local web server—keep it open while using the site, and press `Ctrl+C` when finished.
+
+*Useful flags:*
+- `python neural_cgh/app.py --port 8080` → run on a different port if `8000` is busy.
+- `python neural_cgh/app.py --no-browser` → start the server without opening a new browser tab.
 
 ---
 
-## References
+### Interactive Classroom Walkthrough (30 Seconds)
+
+1. Choose **3D "ADH" Letters** + **Gerchberg-Saxton (`40` iters)** → observe random phase noise and heavy speckle (`~15 dB`).
+2. Switch **CGH Algorithm** to **Mini-TensorHolo CNN (FP32)** → observe speckle-free reconstruction (`~30.8 dB`) in one single pass.
+3. Switch to **Mini-TensorHolo CNN (INT8 Quant.)** → weights shrink from **`206.9 KB`** to **`53.5 KB`** with virtually identical image quality.
+4. Drag the **Live Optical Refocus Plane** slider between **`2.0 mm`**, **`3.0 mm`**, and **`4.0 mm`** → from **one single hologram**, `A`, `D`, and `H` snap into focus individually (`~1–2 ms` per ASM propagation).
+5. Uncheck **4f Spatial Filter** briefly → immediately reveals the underlying checkerboard carrier produced by Double-Phase Encoding.
+
+---
+
+### Running Benchmarks & Training (Optional)
+
+```bash
+# Re-run all speed/PSNR benchmarks and regenerate plots in neural_cgh/results/
+python neural_cgh/benchmark.py
+
+# Verify all demo API endpoints without starting a persistent server
+python neural_cgh/app.py --self-test
+
+# Re-train MiniTensorHolo from scratch (~2.5 min on Apple M2 CPU)
+python neural_cgh/src/train.py --steps 350 --batch-size 8 --size 128
+```
+
+---
+
+## 🛠️ Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `ModuleNotFoundError: No module named 'torch'` | Make sure `.venv` is activated (`source .venv/bin/activate`) and run `pip install -r neural_cgh/requirements.txt`. |
+| First run hangs for ~10 seconds on macOS | Normal one-time macOS Gatekeeper scan on PyTorch shared libraries; subsequent launches take ~1.3 s. |
+| Terminal does not return to the prompt | Expected behavior: `app.py` is a live web server. Keep it open while using the site, and press `Ctrl+C` to stop. |
+| Browser does not open automatically | Copy `http://127.0.0.1:8000` into Chrome/Safari, or make sure `--no-browser` is not set. |
+| `[Errno 48] Address already in use` | Port `8000` is busy; launch with `python neural_cgh/app.py --port 8080`. |
+
+---
+
+## 📚 References
 
 - L. Shi, B. Li, C. Kim, P. Kellnhofer, and W. Matusik, *"Towards real-time photorealistic 3D holography with deep neural networks"*, **Nature** 591, 234–239 (2021).
 - L. Shi, B. Li, and W. Matusik, *"End-to-end learning of 3D phase-only holograms for holographic display"*, **Light: Science & Applications** 11, 247 (2022).

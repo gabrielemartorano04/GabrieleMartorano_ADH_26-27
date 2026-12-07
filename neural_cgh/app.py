@@ -15,6 +15,7 @@ import sys
 import threading
 import time
 from typing import Any, Dict
+import webbrowser
 
 import matplotlib
 matplotlib.use("Agg")
@@ -237,16 +238,25 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--ckpt", type=Path, default=ROOT / "checkpoints" / "mini_tensorholo.pt")
     parser.add_argument("--self-test", action="store_true", help="Run API verification without starting HTTP server.")
+    parser.add_argument("--no-browser", action="store_true", help="Do not automatically open the web browser on launch.")
     args = parser.parse_args()
 
     if args.self_test:
         run_self_test(args.ckpt)
         return
 
+    print("Loading MiniTensorHolo (FP32 + INT8)...", flush=True)
     html_bytes = (ROOT / "web" / "index.html").read_bytes()
     engine = HologramEngine(args.ckpt)
     server = ThreadingHTTPServer((args.host, args.port), make_handler(engine, html_bytes))
-    print(f"PoliMi Neural CGH Demo running at http://{args.host}:{args.port}  (Ctrl+C to stop)")
+    url = f"http://{args.host}:{args.port}"
+    print("=" * 60, flush=True)
+    print("  PoliMi Neural CGH Simulator is running!", flush=True)
+    print(f"  URL:  {url}", flush=True)
+    print("  Stop: Press Ctrl+C in this terminal", flush=True)
+    print("=" * 60, flush=True)
+    if not args.no_browser:
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
