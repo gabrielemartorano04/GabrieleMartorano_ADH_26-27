@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Neural CGH — PoliMi ADH Live Demo</title>
+  <style>
+    :root {
+      --bg: #081629;
+      --card: #0F2442;
+      --card-2: #142E54;
+      --border: #254673;
+      --cyan: #0BA4FF;
+      --sky: #4DC9FF;
+      --green: #198754;
+      --amber: #D97706;
+      --red: #D64545;
+      --text: #F2F6FA;
+      --muted: #9CB2CA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    header {
+      background: linear-gradient(90deg, #0D2340 0%, #102C53 70%, #0BA4FF33 100%);
+      border-bottom: 2px solid var(--cyan);
+      padding: 14px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tag {
+      font-size: 11px;
+      letter-spacing: 0.9px;
+      font-weight: 700;
+      color: var(--sky);
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .badge {
+      background: #0BA4FF22;
+      border: 1px solid var(--cyan);
+      color: var(--sky);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    main {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 18px 22px 26px;
+    }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+    select, input[type="range"] {
+      width: 100%;
+    }
+    select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn {
+      background: var(--cyan);
+      color: #061322;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-pill {
+      background: var(--card-2);
+      color: var(--sky);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pill.active, .btn-pill:hover {
+      background: var(--cyan);
+      color: #061322;
+      border-color: var(--cyan);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 15px;
+    }
+    .kpi .k-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .kpi .k-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 3px;
+      color: var(--sky);
+    }
+    .kpi .k-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .focus-bar {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .focus-bar .slider-wrap { flex: 1; min-width: 240px; }
+    .focus-presets { display: flex; gap: 8px; align-items: center; }
+    .grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+    }
+    .panel p {
+      margin: 7px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .panel img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #050D19;
+      image-rendering: pixelated;
+    }
+    @media (max-width: 980px) {
+      .grid, .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="tag">Politecnico di Milano · Analog &amp; Digital Holography</div>
+      <h1>Real-Time Neural CGH &amp; Optical Refocusing Simulator</h1>
+    </div>
+    <div class="badge" id="statusBadge">Ready · 532 nm · 6.4 µm LC-SLM</div>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div>
+        <label for="sceneSel">3D Test Scene</label>
+        <select id="sceneSel">
+          <option value="adh">3D "ADH" Letters (2 / 3 / 4 mm)</option>
+          <option value="spheres">Dual-Depth Spheres (2 / 4 mm)</option>
+          <option value="targets">Optical Resolution Targets</option>
+        </select>
+      </div>
+      <div>
+        <label for="methodSel">CGH Algorithm</label>
+        <select id="methodSel">
+          <option value="cnn_fp32">Mini-TensorHolo CNN (FP32)</option>
+          <option value="cnn_int8">Mini-TensorHolo CNN (INT8 Quant.)</option>
+          <option value="layer_aadpm">Layer-Based ASM + AA-DPM</option>
+          <option value="gs">Gerchberg-Saxton (Iterative)</option>
+        </select>
+      </div>
+      <div>
+        <label for="resSel">SLM Resolution</label>
+        <select id="resSel">
+          <option value="256" selected>256 × 256 px</option>
+          <option value="512">512 × 512 px</option>
+        </select>
+      </div>
+      <div id="gsWrap">
+        <label for="gsIters">GS Iterations: <span id="gsVal">40</span></label>
+        <input id="gsIters" type="range" min="10" max="80" step="10" value="40" />
+      </div>
+      <div>
+        <label for="pupilChk" style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; font-size:12.5px; color:var(--text); margin-bottom:9px;">
+          <input id="pupilChk" type="checkbox" checked /> 4f Spatial Filter (Lecture 14)
+        </label>
+        <button class="btn" id="runBtn" style="width:100%;">Synthesize Hologram</button>
+      </div>
+    </section>
+
+    <section class="focus-bar">
+      <div>
+        <strong style="color:var(--sky); font-size:13px;">Live Optical Refocus Plane:</strong>
+        <div style="font-size:11.5px; color:var(--muted);">Propagates the generated Phase-SLM field without re-running CGH</div>
+      </div>
+      <div class="slider-wrap">
+        <input id="focusSlider" type="range" min="1.5" max="4.5" step="0.1" value="2.0" />
+      </div>
+      <div style="font-size:18px; font-weight:800; color:var(--sky); min-width:86px; text-align:right;">
+        <span id="focusText">2.0</span> mm
+      </div>
+      <div class="focus-presets">
+        <button class="btn-pill active" data-z="2.0">Near (2.0 mm)</button>
+        <button class="btn-pill" data-z="3.0">Mid (3.0 mm)</button>
+        <button class="btn-pill" data-z="4.0">Far (4.0 mm)</button>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="k-label">Synthesis Runtime</div>
+        <div class="k-val" id="kpiTime">—</div>
+        <div class="k-sub" id="kpiTimeSub">Hologram generation on local CPU</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Focal-Stack PSNR</div>
+        <div class="k-val" id="kpiPsnr">—</div>
+        <div class="k-sub">Avg across 2.0 / 3.0 / 4.0 mm planes</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Model Weight Footprint</div>
+        <div class="k-val" id="kpiMem">—</div>
+        <div class="k-sub">Fits easily inside 1 MB HPU SRAM</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Refocus Latency</div>
+        <div class="k-val" id="kpiRefocus">—</div>
+        <div class="k-sub">ASM wave propagation @ focus plane</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h3>1. Target Amplitude</h3>
+        <img id="imgAmp" alt="Target Amplitude" />
+        <p>Scene intensity pattern A(x, y)</p>
+      </div>
+      <div class="panel">
+        <h3>2. Continuous Depth Map z</h3>
+        <img id="imgDepth" alt="Depth Map" />
+        <p>Blue/Purple = 2.0 mm (Near) · Yellow = 4.0 mm (Far)</p>
+      </div>
+      <div class="panel">
+        <h3>3. Phase-Only SLM Pattern &phi;<sub>H</sub></h3>
+        <img id="imgPhase" alt="Phase SLM" />
+        <p>Unit-amplitude phase [0, 2&pi;) sent to LC-SLM</p>
+      </div>
+      <div class="panel" style="border-color: var(--cyan);">
+        <h3>4. Simulated Optical Reconstruction</h3>
+        <img id="imgRecon" alt="Reconstruction" />
+        <p id="reconCaption">Camera view focused at z = 2.0 mm</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sceneSel = document.getElementById("sceneSel");
+    const methodSel = document.getElementById("methodSel");
+    const resSel = document.getElementById("resSel");
+    const gsIters = document.getElementById("gsIters");
+    const gsVal = document.getElementById("gsVal");
+    const gsWrap = document.getElementById("gsWrap");
+    const pupilChk = document.getElementById("pupilChk");
+    const runBtn = document.getElementById("runBtn");
+    const focusSlider = document.getElementById("focusSlider");
+    const focusText = document.getElementById("focusText");
+    const statusBadge = document.getElementById("statusBadge");
+    const presetBtns = document.querySelectorAll(".btn-pill");
+
+    function updateGsVisibility() {
+      const isGs = methodSel.value === "gs";
+      gsWrap.style.opacity = isGs ? "1.0" : "0.4";
+      gsIters.disabled = !isGs;
+    }
+
+    function syncPresetButtons(z) {
+      presetBtns.forEach(b => {
+        b.classList.toggle("active", Math.abs(parseFloat(b.dataset.z) - z) < 0.05);
+      });
+    }
+
+    async function runSynthesize() {
+      statusBadge.textContent = "Computing hologram...";
+      runBtn.disabled = true;
+      try {
+        const resp = await fetch("/api/synthesize", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            scene: sceneSel.value,
+            method: methodSel.value,
+            resolution: parseInt(resSel.value, 10),
+            gs_iters: parseInt(gsIters.value, 10),
+            focus_mm: parseFloat(focusSlider.value),
+            use_4f: pupilChk.checked,
+          }),
+        });
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || "Synthesis error");
+        document.getElementById("imgAmp").src = data.input_amp;
+        document.getElementById("imgDepth").src = data.input_depth;
+        document.getElementById("imgPhase").src = data.phase_slm;
+        document.getElementById("imgRecon").src = data.recon;
+        document.getElementById("kpiTime").textContent = `${data.synth_ms.toFixed(1)} ms`;
+        document.getElementById("kpiTimeSub").textContent = `${(1000 / Math.max(data.synth_ms, 0.1)).toFixed(1)} fps on Apple M2 CPU`;
+        document.getElementById("kpiPsnr").textContent = `${data.psnr_db.toFixed(2)} dB`;
+        document.getElementById("kpiMem").textContent = data.model_kb > 0 ? `${data.model_kb.toFixed(1)} KB` : "N/A (Analytical)";
+        document.getElementById("kpiRefocus").textContent = `${data.recon_ms.toFixed(1)} ms`;
+        document.getElementById("reconCaption").textContent = `Simulated camera view focused at z = ${data.focus_mm.toFixed(1)} mm`;
+        statusBadge.textContent = `Ready · ${data.resolution}×${data.resolution} · ${data.method.toUpperCase()}`;
+      } catch (err) {
+        statusBadge.textContent = `Error: ${err.message}`;
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    let refocusTimer = null;
+    async function runRefocus(z) {
+      focusText.textContent = z.toFixed(1);
+      syncPresetButtons(z);
+      const resp = await fetch("/api/refocus", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ focus_mm: z, use_4f: pupilChk.checked }),
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        document.getElementById("imgRecon").src = data.recon;
+        document.getElementById("kpiRefocus").textContent = `${data.recon_ms.toFixed(1)} ms`;
+        document.getElementById("reconCaption").textContent = `Simulated camera view focused at z = ${data.focus_mm.toFixed(1)} mm`;
+      }
+    }
+
+    gsIters.addEventListener("input", () => { gsVal.textContent = gsIters.value; });
+    methodSel.addEventListener("change", () => { updateGsVisibility(); runSynthesize(); });
+    sceneSel.addEventListener("change", runSynthesize);
+    resSel.addEventListener("change", runSynthesize);
+    pupilChk.addEventListener("change", () => runRefocus(parseFloat(focusSlider.value)));
+    runBtn.addEventListener("click", runSynthesize);
+
+    focusSlider.addEventListener("input", () => {
+      const z = parseFloat(focusSlider.value);
+      focusText.textContent = z.toFixed(1);
+      syncPresetButtons(z);
+      clearTimeout(refocusTimer);
+      refocusTimer = setTimeout(() => runRefocus(z), 45);
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const z = parseFloat(btn.dataset.z);
+        focusSlider.value = z.toFixed(1);
+        runRefocus(z);
+      });
+    });
+
+    updateGsVisibility();
+    runSynthesize();
+  </script>
+</body>
+</html>
