@@ -1,12 +1,4 @@
-# 🌈 Real-Time Neural Holography (CGH) (A.Y. 2026-2027)
-
-
-[![Portfolio](https://img.shields.io/badge/Portfolio-gabrielemartorano04.github.io-d95d16?style=flat-square)](https://gabrielemartorano04.github.io/)
-[![Edge AI](https://img.shields.io/badge/Edge_AI-PyTorch_INT8_%28~53_KB%29-111318?style=flat-square)](#)
-[![Domain](https://img.shields.io/badge/Domain-Neural_Holography_%28CGH%29-262a34?style=flat-square)](#)
-[![Program](https://img.shields.io/badge/Program-Smart_Wearables-3f4654?style=flat-square)](#)
-
-> **Course:** Analog and Digital Holography (A.Y. 2026–2027) · **Program:** Smart Wearable Technologies (Politecnico di Milano × EssilorLuxottica) · **Author:** [Gabriele Martorano](https://github.com/gabrielemartorano04) · **Deliverable:** [Final presentation.pptx](./Final%20presentation.pptx)
+# 🌈 Real-Time Neural Holography (CGH) (A.Y. 2026–2027)
 
 This repository contains the final seminar presentation and a reproducible PyTorch companion project for the **Analog and Digital Holography** course, exploring how Deep Learning and Hardware-Aware Quantization overcome the computational bottleneck of real-time **Computer-Generated Holography (CGH)**.
 
@@ -16,6 +8,7 @@ It bridges physical wave-optics diffraction (Angular Spectrum propagation, phase
 * **Course:** Analog and Digital Holography
 * **Professor:** Paolo Pozzi
 * **Author:** [Gabriele Martorano](https://github.com/gabrielemartorano04)
+* **Presentation:** [`Final presentation.pptx`](./Final%20presentation.pptx)
 
 ---
 
@@ -248,12 +241,3 @@ python neural_cgh/src/train.py --steps 350 --batch-size 8 --size 128
 - L. Shi, B. Li, and W. Matusik, *"End-to-end learning of 3D phase-only holograms for holographic display"*, **Light: Science & Applications** 11, 247 (2022).
 - Y. Peng, S. Choi, N. Padmanaban, and G. Wetzstein, *"Neural holography with camera-in-the-loop training"*, **ACM Trans. Graph. (SIGGRAPH Asia)** 39(6) (2020).
 - K. Matsushima and T. Shimobaba, *"Band-limited angular spectrum method for numerical simulation of free-space propagation in far and near fields"*, **Optics Express** 17(22) (2009).
-
-
----
-
-<p align="center">
-  Featured in <a href="https://gabrielemartorano04.github.io/"><strong>Gabriele Martorano's Engineering Portfolio</strong></a> ·
-  <a href="https://www.linkedin.com/in/gabrielemartorano/">LinkedIn</a> ·
-  <a href="https://github.com/gabrielemartorano04">GitHub</a>
-</p>
